@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الامتحان العملي</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="exam-title">الامتحان العملي</div>
+    <div class="who" id="who"></div>
+    <div class="timer hidden" id="timer" aria-live="polite">--:--</div>
+  </header>
+
+  <main>
+    <!-- 1. Start -->
+    <section id="screen-start" class="card narrow">
+      <h1>الدخول إلى الامتحان</h1>
+      <div id="py-status" class="py-status">جاري تجهيز بيئة Python…</div>
+
+      <div id="resume-box" class="notice hidden">
+        <p>لديك امتحان لم يكتمل على هذا الجهاز.</p>
+        <button id="btn-resume" class="btn primary">متابعة الامتحان</button>
+      </div>
+
+      <div id="step-session">
+        <label for="session">كود الجلسة (يظهر على الشاشة)</label>
+        <input id="session" dir="ltr" autocomplete="off" maxlength="12" class="code-input">
+        <button id="btn-session" class="btn primary">التالي</button>
+      </div>
+
+      <div id="step-name" class="hidden">
+        <label for="section">الشعبة</label>
+        <select id="section"></select>
+        <label for="name-select" id="name-label">الاسم الرباعي</label>
+        <select id="name-select"></select>
+        <input id="name-text" class="hidden" autocomplete="off" maxlength="120" placeholder="اكتب اسمك الرباعي">
+        <p class="hint">تأكد من اسمك قبل البدء: لا يمكن الدخول مرة ثانية بعد التسليم.</p>
+        <button id="btn-start" class="btn primary">ابدأ الامتحان</button>
+      </div>
+      <p id="start-error" class="error" role="alert"></p>
+    </section>
+
+    <!-- 2. Exam -->
+    <section id="screen-exam" class="hidden">
+      <ol class="steps" id="steps">
+        <li data-step="exec">١. التنفيذ</li>
+        <li data-step="question">٢. السؤال</li>
+        <li data-step="mod">٣. التعديل</li>
+      </ol>
+      <div id="warn-banner" class="warn hidden"></div>
+
+      <!-- Execution -->
+      <div id="stage-exec" class="card hidden">
+        <h2>السؤال الأول: كتابة الكود وتنفيذه <span class="marks" id="exec-marks"></span></h2>
+        <p id="exec-instructions"></p>
+        <pre class="given-code" id="exec-given" dir="ltr"></pre>
+        <div class="editor-block" id="exec-editor"></div>
+        <div class="actions">
+          <button class="btn primary" id="exec-check">تحقق وانتقل للسؤال التالي</button>
+          <button class="btn ghost hidden" id="exec-skip">الانتقال بدون اجتياز</button>
+        </div>
+        <p class="msg" id="exec-msg" role="status"></p>
+      </div>
+
+      <!-- Question -->
+      <div id="stage-question" class="card hidden">
+        <h2>السؤال الثاني <span class="marks" id="q-marks"></span></h2>
+        <div id="q-items"></div>
+        <div class="actions"><button class="btn primary" id="q-next">التالي</button></div>
+        <p class="error" id="q-error" role="alert"></p>
+      </div>
+
+      <!-- Modification -->
+      <div id="stage-mod" class="card hidden">
+        <h2>السؤال الثالث: تعديل الكود <span class="marks" id="mod-marks"></span></h2>
+        <p id="mod-instructions" class="task"></p>
+        <div class="editor-block" id="mod-editor"></div>
+        <div class="actions">
+          <button class="btn primary" id="mod-check">تحقق وسلّم الامتحان</button>
+          <button class="btn ghost hidden" id="mod-skip">تسليم بدون اجتياز</button>
+        </div>
+        <p class="msg" id="mod-msg" role="status"></p>
+      </div>
+    </section>
+
+    <!-- 3. Done -->
+    <section id="screen-done" class="card narrow hidden">
+      <h1>تم تسليم امتحانك ✔</h1>
+      <p id="done-text">سيتم تصحيح الامتحان تلقائياً. يمكنك مغادرة القاعة بهدوء.</p>
+    </section>
+
+    <div id="sending" class="overlay hidden"><div class="card narrow"><p id="sending-text">جاري تسليم الامتحان…</p></div></div>
+    <div id="confirm" class="overlay hidden">
+      <div class="card narrow">
+        <p id="confirm-text"></p>
+        <div class="actions">
+          <button class="btn primary" id="confirm-yes">نعم</button>
+          <button class="btn ghost" id="confirm-no">لا، رجوع</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <template id="tpl-editor">
+    <div class="editor-head">
+      <span>محرر الكود</span>
+      <button class="btn small run">▶ تشغيل</button>
+    </div>
+    <div class="editor" dir="ltr">
+      <div class="gutter" aria-hidden="true"></div>
+      <textarea class="code" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off" aria-label="محرر الكود"></textarea>
+    </div>
+    <label class="stdin-label">المدخلات (كل مدخل في سطر مستقل)</label>
+    <textarea class="stdin" dir="ltr" rows="2" spellcheck="false" aria-label="المدخلات"></textarea>
+    <div class="out-head">الناتج</div>
+    <pre class="output" dir="ltr"></pre>
+  </template>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
