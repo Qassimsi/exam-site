@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>لوحة إدارة الامتحان العملي</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+  <header class="topbar">
+    <div class="brand">لوحة إدارة الامتحان</div>
+    <div class="who" id="exam-name"></div>
+    <span class="live hidden" id="live">● مباشر</span>
+    <button class="btn small hidden" id="btn-logout">خروج</button>
+  </header>
+
+  <main class="wide">
+    <!-- Login -->
+    <section id="screen-login" class="card narrow">
+      <h1>دخول الأستاذ</h1>
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" dir="ltr" autocomplete="current-password">
+      <button class="btn primary" id="btn-login">دخول</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="screen-dash" class="hidden">
+      <div id="alerts"></div>
+
+      <div class="grid2">
+        <div class="card" id="session-card">
+          <h2>جلسة الامتحان</h2>
+          <div id="session-open" class="hidden">
+            <div class="code-big" id="code" dir="ltr"></div>
+            <p class="muted" id="session-info"></p>
+            <div class="actions">
+              <button class="btn primary" id="btn-projector">عرض الكود على الداتا شو</button>
+              <button class="btn danger" id="btn-close">إنهاء الامتحان</button>
+            </div>
+          </div>
+          <div id="session-none" class="hidden">
+            <p class="muted">لا توجد جلسة مفتوحة. حدّد المدة ثم ابدأ.</p>
+            <label for="duration">مدة الامتحان لكل طالب (دقيقة)</label>
+            <input id="duration" type="number" min="1" max="300" dir="ltr" class="num">
+            <button class="btn primary" id="btn-open">بدء امتحان جديد</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>الإحصائيات</h2>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-head">
+          <h2>النتائج</h2>
+          <div class="filters">
+            <select id="f-session" aria-label="الجلسة"></select>
+            <select id="f-section" aria-label="الشعبة"></select>
+            <input id="f-search" placeholder="بحث بالاسم" aria-label="بحث بالاسم">
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btn-excel">⬇ تنزيل Excel</button>
+            <button class="btn" id="btn-drive">حفظ نسخة في Drive</button>
+            <button class="btn" id="btn-retry">إعادة إرسال غير المصحّحة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="results">
+            <thead>
+              <tr><th>ت</th><th>الاسم</th><th>الشعبة</th><th>الكود</th><th>الحالة</th><th>البدء</th><th>المتبقي/التسليم</th>
+                <th id="h-exec">التنفيذ</th><th id="h-q">السؤال</th><th id="h-mod">التعديل</th><th>المجموع</th><th>ملاحظات</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="muted center hidden" id="empty">لا يوجد طلاب بعد.</p>
+        </div>
+      </div>
+
+      <details class="card" id="roster-card">
+        <summary><h2 class="inline">قائمة الطلاب</h2> <span class="muted" id="roster-count"></span></summary>
+        <p class="muted">كل سطر: الشعبة ثم الاسم الرباعي. يمكنك النسخ مباشرة من Excel (عمودين). اتركها فارغة إذا تريد الطالب يكتب اسمه.</p>
+        <textarea id="roster" rows="10" spellcheck="false"></textarea>
+        <div class="actions"><button class="btn primary" id="btn-roster">حفظ القائمة</button></div>
+        <p class="msg" id="roster-msg"></p>
+      </details>
+    </section>
+  </main>
+
+  <!-- Projector view -->
+  <div id="projector" class="projector hidden" role="dialog" aria-label="كود الجلسة">
+    <button class="btn small proj-close" id="proj-close">✕ إغلاق</button>
+    <div class="proj-label">ادخل إلى صفحة الامتحان واكتب الكود</div>
+    <div class="proj-url" id="proj-url" dir="ltr"></div>
+    <div class="proj-code" id="proj-code" dir="ltr"></div>
+    <div class="proj-info" id="proj-info"></div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="overlay hidden">
+    <div class="card modal-card">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <p class="error" id="modal-error" role="alert"></p>
+      <div class="actions">
+        <button class="btn primary" id="modal-ok">حفظ</button>
+        <button class="btn ghost" id="modal-cancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
