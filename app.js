@@ -125,15 +125,9 @@
           ta.setRangeText("    ", s, en, "end");
         }
         changed();
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        const lineStart = v.lastIndexOf("\n", s - 1) + 1;
-        const line = v.slice(lineStart, s);
-        let indent = line.match(/^\s*/)[0];
-        if (/:\s*$/.test(line)) indent += "    ";
-        ta.setRangeText("\n" + indent, s, en, "end");
-        changed();
       }
+      // Enter just adds a new line: students type the indentation exactly as shown in the
+      // given code. (Auto-indent doubled the spaces they typed and left `else:` indented.)
     });
 
     // No pasting/dropping code into the editors (counted and reported to the teacher).
@@ -152,6 +146,12 @@
       out.textContent = "جاري التشغيل…";
       const stdinText = stdin.value ? stdin.value.replace(/\r/g, "") + (stdin.value.endsWith("\n") ? "" : "\n") : "";
       const r = await runPython(ta.value, stdinText);
+      if (r.err && r.err.includes("EOFError")) {
+        r.err = "⚠ الكود يطلب مدخلاً بـ input() لكن مربع «المدخلات» " + (stdinText ? "فيه أسطر أقل من المطلوب" : "فارغ") +
+          ".\nاكتب المدخلات في المربع تحت المحرر، كل مدخل في سطر، ثم اضغط ▶ تشغيل مرة أخرى." +
+          "\n(زر «تحقق» لا يحتاج هذا المربع، فهو يستخدم مدخلاته الخاصة.)";
+        stdin.focus();
+      }
       out.innerHTML = esc(r.out) + (r.err ? '<span class="err">' + (r.out ? "\n" : "") + esc(r.err) + "</span>" : "");
       if (!r.out && !r.err) out.textContent = "(لا يوجد ناتج)";
       runBtn.disabled = false;
