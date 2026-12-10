@@ -309,6 +309,25 @@
   const del = (r) => confirmModal("حذف", "سيُحذف «" + r.name + "» ودرجته نهائياً، ويستطيع الدخول للامتحان من جديد. لا يمكن التراجع.", "حذف نهائي",
     async () => { await api("admin_delete", { id: r.id }); toast("حُذف"); await refresh(); });
 
+  function regradeAll() {
+    const targets = filtered().filter((r) => r.status !== ST.RUNNING && !/عدّلها الأستاذ/.test(r.notes || ""));
+    const skipped = filtered().filter((r) => /عدّلها الأستاذ/.test(r.notes || "")).length;
+    if (!targets.length) { toast("لا يوجد تسليمات لإعادة تصحيحها في العرض الحالي"); return; }
+    confirmModal("إعادة تصحيح الكل",
+      "سيُعاد تصحيح " + targets.length + " تسليم (حسب الفلاتر الحالية) بأحدث نسخة من المصحح، وتُستبدل درجاتهم الحالية." +
+      (skipped ? " الطلاب الذين عدّلت درجاتهم يدوياً (" + skipped + ") لن يتغيروا." : "") +
+      " تظهر الدرجات الجديدة خلال دقائق.", "إعادة التصحيح",
+      async () => {
+        let sent = 0, failed = 0;
+        for (const r of targets) {
+          try { await api("admin_regrade", { id: r.id }); sent++; } catch (e) { failed++; }
+          toast("جاري الإرسال… " + (sent + failed) + " من " + targets.length, 60000);
+        }
+        toast("أُرسل " + sent + " تسليم للتصحيح" + (failed ? "، وتعذّر " + failed + " (بدون تسليم محفوظ)" : ""), 6000);
+        await refresh();
+      });
+  }
+
   // ------------------------------------------------------------ roster
   async function loadRoster() {
     try {
@@ -383,6 +402,7 @@
   $("btn-drive").addEventListener("click", () => act(async () => { const r = await api("admin_export_drive"); window.open(r.url, "_blank", "noopener"); }, "حُفظت نسخة في Drive"));
   $("btn-retry").addEventListener("click", () => act(async () => { const r = await api("admin_retry_all"); toast("أُعيد إرسال " + r.sent + " تسليم"); }));
   $("btn-roster").addEventListener("click", saveRoster);
+  $("btn-regrade-all").addEventListener("click", regradeAll);
   ["f-session", "f-section"].forEach((id) => $(id).addEventListener("change", () => { renderStats(); renderTable(); }));
   $("f-search").addEventListener("input", renderTable);
 
